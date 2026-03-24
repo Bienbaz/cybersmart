@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CyberSmart AI Tutor — Free cybersecurity education for Nigerian communities. Learn to spot scams, protect your accounts, and stay safe online." />
+  <title>CyberSmart AI Tutor — Cybersecurity for Nigeria</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00622B" />
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-icon">🛡️</div>
+    <span>CyberSmart</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html"  data-nav="nav-home"   class="active">Home</a></li>
+    <li><a href="chat.html"   data-nav="nav-chat">AI Tutor</a></li>
+    <li><a href="quiz.html"   data-nav="nav-quiz">Quiz</a></li>
+    <li><a href="learn.html"  data-nav="nav-learn">Learn</a></li>
+    <li><a href="score.html"  data-nav="nav-score">My Score</a></li>
+    <li><a href="report.html" data-nav="nav-report">Report Scam</a></li>
+    <li><a href="contact.html" data-nav="nav-contact">About</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <button class="lang-toggle">🇳🇬 Hausa</button>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html"  data-nav="nav-home">Home</a>
+  <a href="chat.html"   data-nav="nav-chat">AI Tutor</a>
+  <a href="quiz.html"   data-nav="nav-quiz">Quiz</a>
+  <a href="learn.html"  data-nav="nav-learn">Learn</a>
+  <a href="score.html"  data-nav="nav-score">My Score</a>
+  <a href="report.html" data-nav="nav-report">Report Scam</a>
+  <a href="contact.html" data-nav="nav-contact">About</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-badge">🇳🇬 Built for Nigerian Communities</div>
+  <h1 id="hero-title">Stay Safe in the <span class="highlight">Digital World</span></h1>
+  <p id="hero-sub">Free cybersecurity education powered by AI — built for Nigerian communities. Learn to spot scams, protect your money, and stay secure online.</p>
+  <div class="hero-cta">
+    <a href="learn.html" class="btn btn-primary btn-lg" id="btn-start">Start Learning →</a>
+    <a href="chat.html"  class="btn btn-outline btn-lg" id="btn-tutor">Try AI Tutor</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <span class="stat-num">6+</span>
+      <span class="stat-label">Learning Modules</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">7</span>
+      <span class="stat-label">Quiz Questions</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">2</span>
+      <span class="stat-label">Languages</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">100%</span>
+      <span class="stat-label">Free Forever</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-label">What You Can Do</span>
+    <h2>Everything You Need to Stay Cyber Safe</h2>
+    <p>Six powerful tools to build your digital security skills — no prior experience needed.</p>
+  </div>
+
+  <div class="features-grid">
+    <a href="chat.html" class="feature-card">
+      <div class="fc-icon">🤖</div>
+      <h3>AI Chat Tutor</h3>
+      <p>Ask any cybersecurity question and get instant, expert-level answers in plain language. Powered by smart rule-based responses or optional OpenAI integration.</p>
+      <div class="fc-arrow">Chat Now →</div>
+    </a>
+
+    <a href="quiz.html" class="feature-card">
+      <div class="fc-icon">🎯</div>
+      <h3>Scam Detection Quiz</h3>
+      <p>Test your ability to spot phishing emails, SMS scams, fake job ads, and more. Real Nigerian scenarios that train your cyber instincts.</p>
+      <div class="fc-arrow">Take Quiz →</div>
+    </a>
+
+    <a href="score.html" class="feature-card">
+      <div class="fc-icon">📊</div>
+      <h3>Cyber Safety Score</h3>
+      <p>Answer 6 questions about your current habits and get a personalized risk assessment with an actionable improvement plan.</p>
+      <div class="fc-arrow">Check Score →</div>
+    </a>
+
+    <a href="learn.html" class="feature-card">
+      <div class="fc-icon">📚</div>
+      <h3>Learning Modules</h3>
+      <p>From absolute beginner to advanced — structured lessons covering phishing, passwords, mobile safety, financial security, and more.</p>
+      <div class="fc-arrow">Start Learning →</div>
+    </a>
+
+    <a href="report.html" class="feature-card">
+      <div class="fc-icon">🚨</div>
+      <h3>Report a Scam</h3>
+      <p>Encountered a scam or fraud? Report it here to help protect your community. Reports are stored securely and help build awareness.</p>
+      <div class="fc-arrow">Report Now →</div>
+    </a>
+
+    <div class="feature-card" style="cursor:default">
+      <div class="fc-icon">🇳🇬</div>
+      <h3>Hausa Language Support</h3>
+      <p>Toggle UI language to Hausa to make cybersecurity education accessible to more Nigerians across the North and beyond.</p>
+      <div class="fc-arrow">
+        <button class="lang-toggle" style="background:rgba(0,196,79,0.1);border:1px solid rgba(0,196,79,0.3);color:var(--green-light)">Switch to Hausa →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY CYBERSMART ===== -->
+<section class="section" style="background:rgba(0,196,79,0.03);border-top:1px solid var(--dark-border);border-bottom:1px solid var(--dark-border)">
+  <div class="section-header">
+    <span class="section-label">Why It Matters</span>
+    <h2>Cyber Threats Are Real in Nigeria</h2>
+    <p>Over ₦2.8 billion was lost to cybercrime in Nigeria in 2023. Most attacks could be prevented with the right knowledge.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🎣</div>
+      <h3>Phishing Attacks</h3>
+      <p>Fake bank SMS and emails are the #1 way Nigerians lose money online. Learn to spot them before it's too late.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💸</div>
+      <h3>Financial Scams</h3>
+      <p>419 advance fee scams, fake investment platforms, and BVN fraud are targeting ordinary Nigerians every day.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔓</div>
+      <h3>Account Takeovers</h3>
+      <p>Weak passwords and OTP sharing lead to hacked accounts. Simple changes can make your accounts nearly unbreakable.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <h3>Mobile Threats</h3>
+      <p>Fake apps, public WiFi attacks, and SIM swap fraud are growing. Know how to protect your phone and mobile money.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUICK TIPS ===== -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-label">Quick Tips</span>
+    <h2>Immediate Steps to Protect Yourself</h2>
+  </div>
+
+  <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">🔐</div>
+      <h3 style="font-size:0.95rem">Use Strong Passwords</h3>
+      <p style="font-size:0.82rem">Use passphrases like "Kano!Rain$2024" — long and hard to crack.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">🔢</div>
+      <h3 style="font-size:0.95rem">Never Share OTP</h3>
+      <p style="font-size:0.82rem">No real bank or company will ever ask for your OTP, PIN, or password.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">📶</div>
+      <h3 style="font-size:0.95rem">Avoid Public WiFi</h3>
+      <p style="font-size:0.82rem">Use mobile data for banking. Public WiFi can be monitored by attackers.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">✅</div>
+      <h3 style="font-size:0.95rem">Enable 2FA</h3>
+      <p style="font-size:0.82rem">Two-factor authentication stops hackers even if they steal your password.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">🔍</div>
+      <h3 style="font-size:0.95rem">Verify Before You Click</h3>
+      <p style="font-size:0.82rem">Check the sender's email/domain carefully before clicking any link.</p>
+    </div>
+    <div class="card" style="border-color:rgba(0,196,79,0.2)">
+      <div style="font-size:1.8rem;margin-bottom:10px">📲</div>
+      <h3 style="font-size:0.95rem">Update Your Apps</h3>
+      <p style="font-size:0.82rem">Keep your apps and OS updated — updates patch security vulnerabilities.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="section" style="text-align:center;padding-bottom:80px">
+  <div class="hero-badge" style="margin:0 auto 20px">🚀 3MTT Showcase Project</div>
+  <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;margin-bottom:12px">Ready to Become Cyber Smart?</h2>
+  <p style="color:var(--text-muted);max-width:500px;margin:0 auto 28px">Join the fight against cybercrime in Nigeria. Start with a free quiz and see how you score!</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <a href="quiz.html"  class="btn btn-primary btn-lg">🎯 Take the Quiz</a>
+    <a href="score.html" class="btn btn-outline btn-lg">📊 Check My Score</a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div>
+    <div class="footer-brand">🛡️ CyberSmart AI Tutor</div>
+    <p>Free cybersecurity education for Nigerian communities.</p>
+    <p style="margin-top:4px;font-size:0.75rem">Built for 3MTT Tech Showcase · 2026</p>
+  </div>
+  <div class="footer-links">
+    <a href="chat.html">AI Tutor</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="learn.html">Learn</a>
+    <a href="report.html">Report Scam</a>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  🛡️ <span class="toast-msg"></span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

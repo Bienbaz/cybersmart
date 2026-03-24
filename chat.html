@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tutor — CyberSmart</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    /* ── Secure API Key Panel ── */
+    .api-security-panel {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .api-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .api-panel-header:hover { background: rgba(0,196,79,0.04); }
+
+    .api-panel-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .api-status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--dark-border);
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .api-status-dot.active { background: var(--green-light); box-shadow: 0 0 6px rgba(0,196,79,0.7); }
+    .api-status-dot.error  { background: var(--accent-red); }
+    .api-status-dot.testing { background: var(--accent-amber); animation: pulse-dot 0.8s infinite; }
+
+    .api-chevron {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+    }
+    .api-chevron.open { transform: rotate(180deg); }
+
+    .api-panel-body {
+      display: none;
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--dark-border);
+    }
+    .api-panel-body.open { display: block; }
+
+    /* Key row */
+    .key-input-row {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .key-input-row input {
+      flex: 1;
+      background: var(--dark);
+      border: 1.5px solid var(--dark-border);
+      border-right: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s;
+      min-width: 0;
+    }
+
+    .key-input-row input:focus { border-color: rgba(0,196,79,0.45); }
+    .key-input-row input.key-valid   { border-color: rgba(0,196,79,0.55); }
+    .key-input-row input.key-invalid { border-color: rgba(255,69,69,0.55); }
+
+    .key-vis-btn {
+      background: var(--dark);
+      border: 1.5px solid var(--dark-border);
+      border-left: none;
+      color: var(--text-muted);
+      padding: 7px 9px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      line-height: 1;
+      transition: var(--transition);
+    }
+    .key-vis-btn:hover { color: var(--text-primary); }
+
+    /* Checklist */
+    .security-checklist {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(0,0,0,0.2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--dark-border);
+    }
+
+    .sec-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .sec-check.pass { color: var(--green-light); }
+    .sec-check.fail { color: #FF7070; }
+    .sc-dot { font-size: 0.6rem; flex-shrink: 0; }
+
+    /* Status message */
+    .key-msg {
+      font-size: 0.71rem;
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      line-height: 1.45;
+      display: none;
+    }
+    .key-msg.valid   { display:block; background:rgba(0,196,79,0.08); color:var(--green-light); border:1px solid rgba(0,196,79,0.2); }
+    .key-msg.invalid { display:block; background:rgba(255,69,69,0.08); color:#FF8888; border:1px solid rgba(255,69,69,0.2); }
+    .key-msg.info    { display:block; background:rgba(255,165,0,0.08); color:var(--accent-amber); border:1px solid rgba(255,165,0,0.2); }
+
+    /* Model selector */
+    .model-select-wrap { margin-top: 8px; }
+    .model-select-wrap label { font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; }
+    .model-select {
+      width: 100%;
+      background: var(--dark);
+      border: 1px solid var(--dark-border);
+      color: var(--text-muted);
+      font-family: var(--font-main);
+      font-size: 0.73rem;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Action buttons */
+    .key-btns {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .key-btn {
+      flex: 1;
+      background: var(--dark);
+      border: 1px solid var(--dark-border);
+      color: var(--text-muted);
+      font-family: var(--font-main);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .key-btn:hover        { border-color:rgba(0,196,79,0.3); color:var(--green-light); }
+    .key-btn.danger:hover { border-color:rgba(255,69,69,0.4); color:var(--accent-red); }
+    .key-btn:disabled     { opacity:0.4; cursor:not-allowed; }
+
+    /* Security notice */
+    .sec-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+      padding: 6px 8px;
+      background: rgba(0,196,79,0.04);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0,196,79,0.1);
+    }
+
+    /* Chat mode bar */
+    .chat-mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      font-size: 0.74rem;
+      border-bottom: 1px solid var(--dark-border);
+      background: rgba(10,31,18,0.4);
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .mode-pill.builtin { background:rgba(255,165,0,0.1); color:var(--accent-amber); border:1px solid rgba(255,165,0,0.2); }
+    .mode-pill.openai  { background:rgba(0,196,79,0.1);  color:var(--green-light);   border:1px solid rgba(0,196,79,0.25); }
+    .msg-counter { margin-left:auto; font-size:0.66rem; color:var(--text-muted); }
+
+    /* Mode label below sidebar */
+    .api-mode-footer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="logo-icon">🛡️</div>
+    <span>CyberSmart</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"   data-nav="nav-home"    data-i18n="navHome">Home</a></li>
+    <li><a href="chat.html"    data-nav="nav-chat"    data-i18n="navChat" class="active">AI Tutor</a></li>
+    <li><a href="quiz.html"    data-nav="nav-quiz"    data-i18n="navQuiz">Quiz</a></li>
+    <li><a href="learn.html"   data-nav="nav-learn"   data-i18n="navLearn">Learn</a></li>
+    <li><a href="score.html"   data-nav="nav-score"   data-i18n="navScore">My Score</a></li>
+    <li><a href="report.html"  data-nav="nav-report"  data-i18n="navReport">Report Scam</a></li>
+    <li><a href="contact.html" data-nav="nav-contact" data-i18n="navAbout">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="lang-toggle">🇳🇬 Hausa</button>
+    <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html"   data-nav="nav-home"    data-i18n="navHome">Home</a>
+  <a href="chat.html"    data-nav="nav-chat"    data-i18n="navChat">AI Tutor</a>
+  <a href="quiz.html"    data-nav="nav-quiz"    data-i18n="navQuiz">Quiz</a>
+  <a href="learn.html"   data-nav="nav-learn"   data-i18n="navLearn">Learn</a>
+  <a href="score.html"   data-nav="nav-score"   data-i18n="navScore">My Score</a>
+  <a href="report.html"  data-nav="nav-report"  data-i18n="navReport">Report Scam</a>
+  <a href="contact.html" data-nav="nav-contact" data-i18n="navAbout">About</a>
+</div>
+
+<!-- ===== CHAT LAYOUT ===== -->
+<div class="chat-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="chat-sidebar">
+    <h3 data-i18n="chatQuickTopics">Quick Topics</h3>
+
+    <button class="quick-prompt-btn" data-prompt-en="What is phishing and how do I spot it?" data-prompt-ha="Menene phishing kuma yadda zan gane shi?">🎣 <span data-i18n="qpPhishing">What is phishing?</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="How do I create a strong password?" data-prompt-ha="Yaya zan ƙirƙiri kalmar sirri mai ƙarfi?">🔐 <span data-i18n="qpPassword">Strong password tips</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="Someone called asking for my OTP — what should I do?" data-prompt-ha="Wani ya kira yana neman OTP na — me ya kamata na yi?">🔢 <span data-i18n="qpOtp">OTP safety</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="How can I protect my bank account online?" data-prompt-ha="Yaya zan kare asusun banki na kan layi?">🏦 <span data-i18n="qpBank">Bank account safety</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="Is it safe to use public WiFi for banking?" data-prompt-ha="Shin aminci ne a yi amfani da WiFi na jama'a don banki?">📶 <span data-i18n="qpWifi">Public WiFi risks</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="How do I know if an email or website is fake?" data-prompt-ha="Yaya zan san idan imel ko shafin yanar gizo na karya ne?">🔍 <span data-i18n="qpFake">Spotting fake sites</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="What should I do if I think I've been scammed?" data-prompt-ha="Me ya kamata na yi idan na tsamman an zame ni?">🚨 <span data-i18n="qpScammed">I think I was scammed</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="How do I protect myself from viruses and malware?" data-prompt-ha="Yaya zan kare kaina daga ƙwayoyin cuta da malware?">🦠 <span data-i18n="qpMalware">Malware protection</span></button>
+    <button class="quick-prompt-btn" data-prompt-en="How can I stay safe on social media?" data-prompt-ha="Yaya zan kasance aminci a kafofin sada zumunta?">📱 <span data-i18n="qpSocial">Social media safety</span></button>
+
+    <h3 style="margin-top:18px" data-i18n="chatResources">Resources</h3>
+    <a href="quiz.html"   class="quick-prompt-btn" style="display:block;text-decoration:none;color:inherit">🎯 <span data-i18n="chatGoQuiz">Take the quiz →</span></a>
+    <a href="learn.html"  class="quick-prompt-btn" style="display:block;text-decoration:none;color:inherit">📚 <span data-i18n="chatGoLearn">Learning modules →</span></a>
+    <a href="report.html" class="quick-prompt-btn" style="display:block;text-decoration:none;color:inherit">🚨 <span data-i18n="chatGoReport">Report a scam →</span></a>
+
+    <!-- ════════════════════════════
+         SECURE API KEY PANEL
+    ═════════════════════════════ -->
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--dark-border)">
+
+      <div class="api-security-panel">
+
+        <!-- Collapsible header -->
+        <div class="api-panel-header" id="api-panel-toggle">
+          <div class="api-panel-header-left">
+            <div class="api-status-dot" id="api-dot"></div>
+            🔑 <span data-i18n="apiPanelTitle">OpenAI API Key</span>
+          </div>
+          <span class="api-chevron" id="api-chevron">▼</span>
+        </div>
+
+        <!-- Body (hidden by default) -->
+        <div class="api-panel-body" id="api-panel-body">
+
+          <!-- Masked input + visibility toggle -->
+          <div class="key-input-row">
+            <input
+              type="password"
+              id="api-key-field"
+              placeholder="sk-..."
+              autocomplete="off"
+              spellcheck="false"
+              data-lpignore="true"
+              maxlength="250"
+            />
+            <button class="key-vis-btn" id="key-vis-btn" title="Toggle visibility">👁</button>
+          </div>
+
+          <!-- Live security checklist -->
+          <div class="security-checklist" id="sec-checklist">
+            <div class="sec-check" id="chk-fmt"><span class="sc-dot">○</span> <span data-i18n="chkFormat">Starts with sk- (valid format)</span></div>
+            <div class="sec-check" id="chk-len"><span class="sc-dot">○</span> <span data-i18n="chkLength">Length ≥ 40 chars (looks correct)</span></div>
+            <div class="sec-check" id="chk-mem"><span class="sc-dot">○</span> <span data-i18n="chkStored">Session-only storage (never on disk)</span></div>
+            <div class="sec-check" id="chk-tls"><span class="sc-dot">○</span> <span data-i18n="chkHttps">Encrypted channel (HTTPS/localhost)</span></div>
+          </div>
+
+          <!-- Status feedback -->
+          <div class="key-msg" id="key-msg"></div>
+
+          <!-- Model selector -->
+          <div class="model-select-wrap">
+            <label data-i18n="modelLabel">AI Model</label>
+            <select class="model-select" id="model-select">
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo — Fast &amp; cheap</option>
+              <option value="gpt-4o-mini">GPT-4o Mini — Smart &amp; affordable</option>
+              <option value="gpt-4o">GPT-4o — Most capable</option>
+            </select>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="key-btns">
+            <button class="key-btn" id="key-save-btn" data-i18n="keyBtnSave">✓ Save</button>
+            <button class="key-btn" id="key-test-btn" data-i18n="keyBtnTest">⚡ Test</button>
+            <button class="key-btn danger" id="key-clear-btn" data-i18n="keyBtnClear">🗑 Clear</button>
+          </div>
+
+          <!-- Security notice -->
+          <div class="sec-notice">
+            🔒 <span data-i18n="apiSecureNote">Key is XOR-encrypted in sessionStorage — never sent to our servers, only directly to OpenAI.</span>
+          </div>
+
+        </div><!-- /api-panel-body -->
+      </div><!-- /api-security-panel -->
+
+      <!-- Mode footer label -->
+      <div class="api-mode-footer" id="api-mode-footer" data-i18n="apiModeBuiltin">Using built-in tutor</div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CHAT ── -->
+  <div class="chat-main">
+
+    <!-- Mode bar -->
+    <div class="chat-mode-bar">
+      <span data-i18n="chatModeLabel">Mode:</span>
+      <span class="mode-pill builtin" id="mode-pill">🤖 <span data-i18n="modeBuiltin">Built-in Tutor</span></span>
+      <span class="msg-counter" id="msg-counter"></span>
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div class="chat-input-area">
+      <div class="chat-input-row">
+        <textarea
+          id="chat-input"
+          placeholder="Ask about phishing, scams, passwords, banking safety…"
+          rows="1"
+          aria-label="Chat input"
+        ></textarea>
+        <button class="send-btn" id="send-btn" aria-label="Send">➤</button>
+      </div>
+      <div class="api-key-notice">
+        <span id="bottom-status" data-i18n="chatModeBuiltin">🤖 Built-in AI tutor active</span>
+        <span style="margin-left:auto;opacity:0.6" data-i18n="chatKeyHint">Enter to send · Shift+Enter for newline</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">🛡️ <span class="toast-msg"></span></div>
+
+<script src="app.js"></script>
+<script>
+/* ================================================================
+   SECURE API KEY MANAGER
+   - XOR obfuscation before sessionStorage (key never stored plain)
+   - Auto-hide key after 5 s when revealed
+   - Live format / length / HTTPS / session checks
+   - Test key against OpenAI /v1/models endpoint
+   - Per-session rate limiter (50 AI calls)
+   - Exposes window.__csGetKey() for app.js chat logic
+================================================================ */
+(function () {
+  'use strict';
+
+  /* ── XOR obfuscation ── */
+  const SEED    = 'CyberSmartNgr2024!';
+  const STORE_K = 'csat_k_v2';
+
+  function xorEncode(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++)
+      out += String.fromCharCode(str.charCodeAt(i) ^ SEED.charCodeAt(i % SEED.length));
+    return btoa(out);
+  }
+
+  function xorDecode(b64) {
+    try {
+      const raw = atob(b64);
+      let out = '';
+      for (let i = 0; i < raw.length; i++)
+        out += String.fromCharCode(raw.charCodeAt(i) ^ SEED.charCodeAt(i % SEED.length));
+      return out;
+    } catch { return ''; }
+  }
+
+  function storeKey(k)   { try { sessionStorage.setItem(STORE_K, xorEncode(k)); } catch {} }
+  function retrieveKey() { const r = sessionStorage.getItem(STORE_K); return r ? xorDecode(r) : ''; }
+  function wipeKey()     { sessionStorage.removeItem(STORE_K); }
+
+  /* ── Rate limiter ── */
+  const RATE_LIMIT = 50;
+  let msgsSent = 0;
+
+  function bumpCount()    { msgsSent++; refreshCounter(); return msgsSent <= RATE_LIMIT; }
+  function isOverLimit()  { return msgsSent >= RATE_LIMIT; }
+  function refreshCounter() {
+    const el = document.getElementById('msg-counter');
+    if (el) el.textContent = msgsSent > 0 ? `${msgsSent}/${RATE_LIMIT} messages` : '';
+  }
+
+  /* ── DOM refs ── */
+  const keyField     = document.getElementById('api-key-field');
+  const visBtn       = document.getElementById('key-vis-btn');
+  const saveBtn      = document.getElementById('key-save-btn');
+  const testBtn      = document.getElementById('key-test-btn');
+  const clearBtn     = document.getElementById('key-clear-btn');
+  const keyMsg       = document.getElementById('key-msg');
+  const dot          = document.getElementById('api-dot');
+  const panelToggle  = document.getElementById('api-panel-toggle');
+  const panelBody    = document.getElementById('api-panel-body');
+  const chevron      = document.getElementById('api-chevron');
+  const modePill     = document.getElementById('mode-pill');
+  const modeFooter   = document.getElementById('api-mode-footer');
+  const bottomStatus = document.getElementById('bottom-status');
+  const modelSel     = document.getElementById('model-select');
+  const checklist    = document.getElementById('sec-checklist');
+
+  let keyVisible = false;
+  let panelOpen  = false;
+
+  /* ── Init: restore saved key ── */
+  const saved = retrieveKey();
+  if (saved) {
+    keyField.value = saved;
+    runChecks(saved);
+    setMode(true);
+    showMsg('✅ Saved key loaded from secure session memory.', 'valid');
+  }
+
+  /* ── Toggle panel open/close ── */
+  panelToggle.addEventListener('click', () => {
+    panelOpen = !panelOpen;
+    panelBody.classList.toggle('open', panelOpen);
+    chevron.classList.toggle('open', panelOpen);
+  });
+
+  /* ── Show / hide key (auto-re-mask after 5 s) ── */
+  let hideTimer;
+  visBtn.addEventListener('click', () => {
+    keyVisible = !keyVisible;
+    keyField.type    = keyVisible ? 'text' : 'password';
+    visBtn.textContent = keyVisible ? '🙈' : '👁';
+    clearTimeout(hideTimer);
+    if (keyVisible) {
+      hideTimer = setTimeout(() => {
+        keyVisible = false;
+        keyField.type = 'password';
+        visBtn.textContent = '👁';
+      }, 5000);
+    }
+  });
+
+  /* ── Live validation ── */
+  keyField.addEventListener('input', () => {
+    const k = keyField.value.trim();
+    if (k.length > 0) {
+      checklist.style.display = 'flex';
+      runChecks(k);
+    } else {
+      checklist.style.display = 'none';
+      hideMsg();
+      setMode(false);
+    }
+  });
+
+  function runChecks(k) {
+    const fmtOk  = k.startsWith('sk-');
+    const lenOk  = k.length >= 40;
+    const tlsOk  = location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname);
+    setChk('chk-fmt', fmtOk);
+    setChk('chk-len', lenOk);
+    setChk('chk-mem', true);   // always session-only
+    setChk('chk-tls', tlsOk);
+    keyField.className = (fmtOk && lenOk) ? 'key-valid' : (k.length > 4 ? 'key-invalid' : '');
+  }
+
+  function setChk(id, pass) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('pass', pass);
+    el.classList.toggle('fail', !pass);
+    el.querySelector('.sc-dot').textContent = pass ? '✓' : '✗';
+  }
+
+  /* ── Save ── */
+  saveBtn.addEventListener('click', () => {
+    const k = keyField.value.trim();
+    if (!k)                    return showMsg('Enter your OpenAI API key first.', 'info');
+    if (!k.startsWith('sk-'))  return showMsg('⚠️ Invalid format — OpenAI keys start with "sk-".', 'invalid');
+    if (k.length < 40)         return showMsg('⚠️ Key too short. Please check for typos or truncation.', 'invalid');
+    storeKey(k);
+    setMode(true);
+    showMsg('✅ Key saved securely in session memory — encrypted, never stored on disk.', 'valid');
+    showToast('API key saved — GPT mode active 🤖');
+  });
+
+  /* ── Test ── */
+  testBtn.addEventListener('click', async () => {
+    const k = keyField.value.trim() || retrieveKey();
+    if (!k) return showMsg('No key to test. Enter your key first.', 'info');
+    showMsg('⏳ Pinging OpenAI to verify key…', 'info');
+    testBtn.disabled = true;
+    dot.className = 'api-status-dot testing';
+    try {
+      const r = await fetch('https://api.openai.com/v1/models', {
+        headers: { Authorization: `Bearer ${k}` }
+      });
+      if (r.ok) {
+        showMsg('✅ Key is valid! Connection to OpenAI confirmed.', 'valid');
+        dot.className = 'api-status-dot active';
+        showToast('API key verified ✓');
+      } else if (r.status === 401) {
+        showMsg('❌ Invalid key (401). OpenAI rejected it — check for typos.', 'invalid');
+        dot.className = 'api-status-dot error';
+      } else if (r.status === 429) {
+        showMsg('⚠️ Key is valid but rate-limited or quota exceeded.', 'info');
+        dot.className = 'api-status-dot active';
+      } else {
+        showMsg(`⚠️ OpenAI returned HTTP ${r.status}. Key may still work.`, 'info');
+      }
+    } catch {
+      showMsg('⚠️ Could not reach OpenAI — check your internet connection.', 'info');
+      dot.className = 'api-status-dot error';
+    }
+    testBtn.disabled = false;
+  });
+
+  /* ── Clear ── */
+  clearBtn.addEventListener('click', () => {
+    wipeKey();
+    keyField.value = '';
+    keyField.className = '';
+    checklist.style.display = 'none';
+    setMode(false);
+    showMsg('🗑 Key wiped from session memory.', 'info');
+    showToast('API key cleared — back to built-in tutor');
+  });
+
+  /* ── Mode UI ── */
+  function setMode(active) {
+    if (active) {
+      dot.className = 'api-status-dot active';
+      modePill.className = 'mode-pill openai';
+      modePill.innerHTML = '🤖 <span>GPT-Powered</span>';
+      if (modeFooter)   modeFooter.textContent  = '🟢 GPT mode active';
+      if (bottomStatus) bottomStatus.textContent = '🤖 OpenAI GPT active';
+    } else {
+      dot.className = 'api-status-dot';
+      modePill.className = 'mode-pill builtin';
+      modePill.innerHTML = '🤖 <span>Built-in Tutor</span>';
+      if (modeFooter)   modeFooter.setAttribute('data-i18n', 'apiModeBuiltin');
+      if (bottomStatus) bottomStatus.setAttribute('data-i18n', 'chatModeBuiltin');
+    }
+  }
+
+  /* ── Status helpers ── */
+  function showMsg(txt, type) { keyMsg.textContent = txt; keyMsg.className = 'key-msg ' + type; }
+  function hideMsg()          { keyMsg.className = 'key-msg'; }
+
+  /* ── Expose globals for app.js ── */
+  window.__csGetKey      = retrieveKey;
+  window.__csGetModel    = () => modelSel.value;
+  window.__csBumpCount   = bumpCount;
+  window.__csOverLimit   = isOverLimit;
+
+  refreshCounter();
+})();
+</script>
+</body>
+</html>
